@@ -1,16 +1,451 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>React Single File A11y Flaws</title>
-    <meta property="og:image" content="https://bolt.new/static/og_default.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://bolt.new/static/og_default.png" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Syne:wght@400..800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background-dark: #0A0A0F;
+            --text-white: #FFFFFF;
+            --accent-blue: #00FFFF; /* Electric Blue */
+            --accent-glow: 0 0 10px var(--accent-blue), 0 0 20px var(--accent-blue), 0 0 30px var(--accent-blue);
+            --gradient-start: #00FFFF;
+            --gradient-end: #007BFF;
+            --card-bg: #1A1A2A;
+            --border-glow: 1px solid rgba(0, 255, 255, 0.5);
+            --transition-speed: 0.3s ease-out;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--background-dark);
+            color: var(--text-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        header {
+            background-color: var(--background-dark);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: var(--border-glow);
+            box-shadow: var(--accent-glow);
+            animation: navFadeIn 0.8s ease-out forwards 0.5s;
+            opacity: 0;
+        }
+
+        @keyframes navFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: var(--accent-blue);
+            text-decoration: none;
+            text-shadow: var(--accent-glow);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+        }
+
+        nav ul li {
+            margin-left: 2.5rem;
+        }
+
+        nav ul li a {
+            color: var(--text-white);
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 500;
+            position: relative;
+            transition: color var(--transition-speed);
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--accent-blue);
+            transition: width var(--transition-speed);
+        }
+
+        nav ul li a:hover {
+            color: var(--accent-blue);
+            text-shadow: 0 0 5px var(--accent-blue);
+        }
+
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            right: -50px;
+            bottom: -50px;
+            background: radial-gradient(circle at center, rgba(0, 255, 255, 0.1) 0%, transparent 70%);
+            animation: pulseGlow 10s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1); opacity: 0.1; }
+            100% { transform: scale(1.1); opacity: 0.2; }
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: var(--accent-glow);
+            animation: slideInUp 1s ease-out forwards;
+        }
+
+        .hero h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            color: rgba(255, 255, 255, 0.8);
+            letter-spacing: 2px;
+            animation: slideInUp 1s ease-out forwards 0.3s;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+            opacity: 0;
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        section {
+            padding: 6rem 0;
+            position: relative;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        section:nth-of-type(even) {
+            background-color: var(--card-bg);
+            border-top: var(--border-glow);
+            border-bottom: var(--border-glow);
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            color: var(--text-white);
+        }
+
+        h1 { font-size: 3.5rem; text-shadow: var(--accent-glow); }
+        h2 { font-size: 2.5rem; color: var(--accent-blue); text-shadow: 0 0 8px var(--accent-blue); }
+        h3 { font-size: 1.8rem; color: var(--text-white); text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+        h4 { font-size: 1.3rem; color: var(--accent-blue); text-shadow: 0 0 3px var(--accent-blue); }
+
+        .image-placeholder {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(45deg, #00C9FF, #92FE9D);
+            border-radius: 10px;
+            margin-top: 2rem;
+            box-shadow: var(--accent-glow);
+            transition: transform var(--transition-speed);
+        }
+
+        .image-placeholder:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px var(--accent-blue), 0 0 40px var(--accent-blue);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: var(--border-glow);
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+            transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 25px var(--accent-blue), 0 0 50px rgba(0, 255, 255, 0.4);
+        }
+
+        .card h4 {
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            background-color: var(--background-dark);
+            padding: 4rem 0;
+            border-top: var(--border-glow);
+            text-align: center;
+            box-shadow: var(--accent-glow);
+        }
+
+        footer h1 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        footer .brand-logo {
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            display: block;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .brand-logo {
+                font-size: 1.5rem;
+            }
+
+            nav ul {
+                flex-direction: column;
+                margin-top: 1rem;
+                display: none; /* Hide nav on small screens for simplicity in this pure HTML/CSS/JS */
+            }
+
+            nav ul li {
+                margin: 0.5rem 0;
+            }
+
+            .nav-content {
+                flex-direction: column;
+            }
+
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .hero h4 {
+                font-size: 1.2rem;
+            }
+
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 1.8rem; }
+            h3 { font-size: 1.5rem; }
+            h4 { font-size: 1.1rem; }
+
+            section {
+                padding: 4rem 0;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container nav-content">
+            <a href="#hero" class="brand-logo">React Single File A11y Flaws</a>
+            <nav>
+                <ul>
+                    <li><a href="#welcome">Welcome</a></li>
+                    <li><a href="#innovation-section">Innovation</a></li>
+                    <li><a href="#success">Success</a></li>
+                    <li><a href="#get-in-touch">Contact</a></li>
+                    <li><a href="#quick-links">Links</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="hero">
+            <h1>Leading Innovation</h1>
+            <h4>TechCorp Solutions</h4>
+        </section>
+
+        <section id="welcome" class="container">
+            <h2>Welcome to Our Platform</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>Collaboration</h4>
+                    <div class="image-placeholder"></div>
+                </div>
+                <div class="card">
+                    <h4>Building Futures</h4>
+                    <div class="image-placeholder"></div>
+                </div>
+                <div class="card">
+                    <h4>Transforming Ideas</h4>
+                    <div class="image-placeholder"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="innovation-section" class="container">
+            <h1>Innovation</h1>
+            <div class="image-placeholder"></div>
+        </section>
+
+        <section id="success" class="container">
+            <h3>Success</h3>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>Milestone Achieved</h4>
+                    <div class="image-placeholder"></div>
+                </div>
+                <div class="card">
+                    <h4>Growth Accelerated</h4>
+                    <div class="image-placeholder"></div>
+                </div>
+                <div class="card">
+                    <h4>Customer Satisfaction</h4>
+                    <div class="image-placeholder"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="get-in-touch" class="container">
+            <h2>Get In Touch</h2>
+            <h3>Subscribe to Our Newsletter</h3>
+            <!-- Placeholder for a contact form or subscription input -->
+            <div class="image-placeholder" style="height: 150px; background: linear-gradient(90deg, #FFD700, #FFA500);"></div>
+        </section>
+
+        <section id="quick-links" class="container">
+            <h2>Quick Links</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>Our Services</h4>
+                </div>
+                <div class="card">
+                    <h4>About Us</h4>
+                </div>
+                <div class="card">
+                    <h4>Careers</h4>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <h1>Contact Info</h1>
+            <a href="#hero" class="brand-logo">React Single File A11y Flaws</a>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll for navigation
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Scroll-reveal animation
+        const sections = document.querySelectorAll('section');
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target); // Stop observing once visible
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+
+        // Initial hero animation, ensure it triggers after load
+        document.addEventListener('DOMContentLoaded', () => {
+            const heroH1 = document.querySelector('.hero h1');
+            const heroH4 = document.querySelector('.hero h4');
+            heroH1.style.animationDelay = '0s';
+            heroH4.style.animationDelay = '0.3s';
+            heroH1.style.opacity = 1;
+            heroH4.style.opacity = 1;
+        });
+    </script>
+</body>
 </html>
